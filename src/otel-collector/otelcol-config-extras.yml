@@ -31,3 +31,31 @@
 #       exporters: [otlp_http/prometheus, debug, otlp_grpc/mybackend]           # repeat upstream exporters
 #     logs:
 #       exporters: [opensearch, debug, otlp_grpc/mybackend]                     # repeat upstream exporters
+
+processors:
+  batch:
+
+
+exporters:
+  otlphttp/mezmo:
+    endpoint: "https://logs.mezmo.com/otel"
+    compression: gzip
+    headers:
+      apikey: ${env:MEZMO_INGESTION_KEY}
+
+# ...
+
+service:
+  pipelines:
+    logs:
+      receivers:  [otlp]
+      processors: [memory_limiter, batch]
+      exporters:  [opensearch, debug, otlphttp/mezmo]
+    metrics:
+      receivers:  [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, span_metrics, kafkametrics, otlp]
+      processors: [memory_limiter, batch]
+      exporters:  [otlp_http/prometheus, debug, otlphttp/mezmo]
+    traces:
+      receivers:  [otlp]
+      processors: [memory_limiter, batch]
+      exporters:  [otlp_grpc/jaeger, debug, span_metrics, otlphttp/mezmo]

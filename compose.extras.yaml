@@ -24,3 +24,11 @@
 #         condition: service_started
 #
 # Then add your exporter config to src/otel-collector/otelcol-config-extras.yml.
+
+# .env.secrets is explicitly ignored by git, intended for credentials.
+# Required for connecting to the Mezmo API.
+services:
+  otel-collector:
+    env_file:
+      - path: .env.secrets
+        required: false

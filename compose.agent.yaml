@@ -78,11 +78,12 @@ services:
           memory: 500M
     restart: unless-stopped
     ports:
-      - "${MCP_PORT}"
+      - "${MCP_HOST_PORT}"
     environment:
       - TRACELOOP_BASE_URL
       - MCP_ENDPOINT
       - MCP_PORT
+      - MCP_HOST_PORT
       - OTEL_EXPORTER_OTLP_INSECURE=true
       - APPLICATION_ENDPOINT
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
