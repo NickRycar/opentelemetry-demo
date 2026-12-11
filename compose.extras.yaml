@@ -32,3 +32,30 @@ services:
     env_file:
       - path: .env.secrets
         required: false
+
+  # Prometheus MCP server (https://github.com/pab1it0/prometheus-mcp-server)
+  # so AURA agents can run PromQL against the demo's Prometheus.
+  # Streamable HTTP endpoint: http://localhost:8012/mcp (see PROMETHEUS_MCP_HOST_PORT).
+  prometheus-mcp:
+    image: ${PROMETHEUS_MCP_IMAGE:-ghcr.io/pab1it0/prometheus-mcp-server:1.6.2}
+    container_name: prometheus-mcp
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    ports:
+      - "${PROMETHEUS_MCP_HOST_PORT:-127.0.0.1:8012:8080}"
+    environment:
+      - PROMETHEUS_URL=http://${PROMETHEUS_ADDR}
+      - PROMETHEUS_MCP_SERVER_TRANSPORT=http
+      - PROMETHEUS_MCP_BIND_HOST=0.0.0.0
+      - PROMETHEUS_MCP_BIND_PORT=8080
+    depends_on:
+      prometheus:
+        condition: service_started
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
